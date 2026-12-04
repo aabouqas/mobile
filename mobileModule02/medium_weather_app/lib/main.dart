@@ -130,8 +130,8 @@ class _MyHomePageState extends State<MyHomePage> {
           'latitude': pos.latitude,
           'longitude': pos.longitude,
           'name': data['locality'],
-          'admin1': data['principalSubdivision'],
-          'country': data['countryName'],
+          'admin1': data['principalSubdivision'] ?? "",
+          'country': data['countryName'] ?? "",
         };
         setErrorType(null);
         await _fetchCityWeather(city);
@@ -188,6 +188,8 @@ class _MyHomePageState extends State<MyHomePage> {
                 Map<String, dynamic> toSearch = _suggestions.first;
                 setState(() => _suggestions = []);
                 await _fetchCityWeather(toSearch);
+              } else if (text.trim().isNotEmpty) {
+                setState(() => _errType = ErrorType.search);
               }
               _removeFocus();
             },
@@ -220,32 +222,40 @@ class _MyHomePageState extends State<MyHomePage> {
               Material(
                 color: Theme.of(context).scaffoldBackgroundColor,
                 child: ListView.builder(
-                  itemBuilder: (context, index) => ListTile(
-                    title: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${_suggestions[index]["name"]} ',
-                            style: const TextStyle(fontWeight: .bold),
-                          ),
-                          if (_suggestions[index]["admin1"] != null &&
-                              _suggestions[index]["admin1"]
-                                  .toString()
-                                  .isNotEmpty)
+                  itemBuilder: (context, index) {
+                    final item = _suggestions[index];
+                    final String name = (item['name'] ?? '').toString();
+                    final String admin1 = (item['admin1'] ?? '').toString();
+                    final String country = (item['country'] ?? '').toString();
+
+                    final String regionPart = [
+                      admin1,
+                      country,
+                    ].where((e) => e.isNotEmpty).join(', ');
+
+                    return ListTile(
+                      title: Text.rich(
+                        TextSpan(
+                          children: [
                             TextSpan(
-                              text: "${_suggestions[index]["admin1"]}, ",
+                              text: '$name ',
+                              style: const TextStyle(fontWeight: .bold),
                             ),
-                          TextSpan(text: "${_suggestions[index]["country"]}"),
-                        ],
+                            if (regionPart.isNotEmpty)
+                              TextSpan(text: regionPart),
+                          ],
+                        ),
                       ),
-                    ),
-                    onTap: () {
-                      debugPrint("Selected => ${_suggestions[index]['name']}");
-                      _removeFocus();
-                      _fetchCityWeather(_suggestions[index]);
-                      setState(() => _suggestions = []);
-                    },
-                  ),
+                      onTap: () {
+                        debugPrint(
+                          "Selected => ${_suggestions[index]['name']}",
+                        );
+                        _removeFocus();
+                        _fetchCityWeather(_suggestions[index]);
+                        setState(() => _suggestions = []);
+                      },
+                    );
+                  },
                   itemCount: _suggestions.length,
                 ),
               ),
@@ -319,12 +329,20 @@ class _MyHomePageState extends State<MyHomePage> {
     if (tab == .currently) {
       return Column(
         children: [
-          Text(_currentWeather['name']),
-          Text(_currentWeather['admin1']),
-          Text(_currentWeather['country']),
+          if ((_currentWeather['name'] ?? '').toString().isNotEmpty)
+            Text(_currentWeather['name']),
+          if ((_currentWeather['admin1'] ?? '').toString().isNotEmpty)
+            Text(_currentWeather['admin1']),
+          if ((_currentWeather['country'] ?? '').toString().isNotEmpty)
+            Text(_currentWeather['country']),
           Text('${_currentWeather['current']?['temperature_2m']}°C'),
-          Text(
-            _getWetherDescription(_currentWeather['current']?['weather_code']),
+          Flexible(
+            child: Text(
+              _getWetherDescription(
+                _currentWeather['current']?['weather_code'],
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           Text('${_currentWeather['current']?['wind_speed_10m']} km/h'),
         ],
@@ -335,9 +353,12 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           spacing: 8,
           children: [
-            Text(_currentWeather['name']),
-            Text(_currentWeather['admin1']),
-            Text(_currentWeather['country']),
+            if ((_currentWeather['name'] ?? '').toString().isNotEmpty)
+              Text(_currentWeather['name']),
+            if ((_currentWeather['admin1'] ?? '').toString().isNotEmpty)
+              Text(_currentWeather['admin1']),
+            if ((_currentWeather['country'] ?? '').toString().isNotEmpty)
+              Text(_currentWeather['country']),
             for (int n = 0; n < 24 && _currentWeather['hourly'] != null; n++)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -354,9 +375,12 @@ class _MyHomePageState extends State<MyHomePage> {
                     Text(
                       '${_currentWeather['hourly']['wind_speed_10m'][n]}km/h',
                     ),
-                    Text(
-                      _getWetherDescription(
-                        _currentWeather['hourly']['weather_code'][n],
+                    Flexible(
+                      child: Text(
+                        _getWetherDescription(
+                          _currentWeather['hourly']['weather_code'][n],
+                        ),
+                        overflow: .ellipsis,
                       ),
                     ),
                   ],
@@ -371,9 +395,12 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           spacing: 8,
           children: [
-            Text(_currentWeather['name']),
-            Text(_currentWeather['admin1']),
-            Text(_currentWeather['country']),
+            if ((_currentWeather['name'] ?? '').toString().isNotEmpty)
+              Text(_currentWeather['name']),
+            if ((_currentWeather['admin1'] ?? '').toString().isNotEmpty)
+              Text(_currentWeather['admin1']),
+            if ((_currentWeather['country'] ?? '').toString().isNotEmpty)
+              Text(_currentWeather['country']),
             for (int n = 0; n < 7 && _currentWeather['daily'] != null; n++)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -381,16 +408,17 @@ class _MyHomePageState extends State<MyHomePage> {
                   mainAxisAlignment: .spaceBetween,
                   children: [
                     Text(_currentWeather['daily']['time'][n].toString()),
-                    // _getWetherDescription
                     Text(
                       '${_currentWeather['daily']['temperature_2m_min'][n]}°C',
                     ),
                     Text(
                       '${_currentWeather['daily']['temperature_2m_max'][n]}°C',
                     ),
-                    Text(
-                      _getWetherDescription(
-                        _currentWeather['daily']['weather_code'][n],
+                    Flexible(
+                      child: Text(
+                        _getWetherDescription(
+                          _currentWeather['daily']['weather_code'][n],
+                        ),
                       ),
                     ),
                   ],
@@ -422,7 +450,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ...jsonDecode(response.body),
             'name': city['name'],
             'admin1': city['admin1'] ?? "",
-            'country': city['country'],
+            'country': city['country'] ?? "",
           };
           _errType = null;
           debugPrint('Weather data: $_currentWeather');
