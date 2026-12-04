@@ -125,6 +125,7 @@ class _DiaryDetailsPageState extends State<DiaryDetailsPage> {
               controller: _titleController,
               readOnly: !_isEditMode,
               maxLength: 64,
+              maxLines: null,
               style: TextStyle(
                 color: Colors.blue,
                 fontSize: 32,

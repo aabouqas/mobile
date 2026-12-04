@@ -1,5 +1,3 @@
-
-
 import 'package:intl/intl.dart';
 import 'package:advanced_diary_app/diary.dart';
 import 'package:advanced_diary_app/shared.dart';
@@ -17,6 +15,7 @@ class AgendaPage extends StatefulWidget {
 class _AgendaPageState extends State<AgendaPage> {
   DateTime _focusedDay = DateTime.now();
   DateTime _selectedDay = DateUtils.dateOnly(DateTime.now());
+  
   late Future<List<Diary>> _futureDiaries;
 
   @override
@@ -50,11 +49,20 @@ class _AgendaPageState extends State<AgendaPage> {
             children: [
               TableCalendar(
                 availableGestures: AvailableGestures.horizontalSwipe,
+                eventLoader: (day) {
+                  // final normalizedDay = DateTime.utc(
+                  //   day.year,
+                  //   day.month,
+                  //   day.day,
+                  // );
+                  return [];
+                },
                 calendarStyle: CalendarStyle(
                   selectedDecoration: BoxDecoration(
                     color: Colors.blue,
                     shape: .circle,
                   ),
+
                   todayDecoration: BoxDecoration(
                     color: Colors.blue.withValues(alpha: .5),
                     shape: .circle,
