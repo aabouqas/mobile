@@ -83,7 +83,7 @@ class _MyHomePageState extends State<MyHomePage> {
   List _suggestions = [];
   Map<String, dynamic> _currentWeather = {};
   ErrorType? _errType;
-
+  int _searchId = 0;
   final TextEditingController _textEditingController = TextEditingController();
 
   static const Map<int, String> _weatherDescriptions = {
@@ -161,7 +161,6 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Future<void> _fetchCurrentLocation() async {
-    debugPrint("Fetching location...");
     setLoading(true);
     bool isServiceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!isServiceEnabled) {
@@ -191,7 +190,6 @@ class _MyHomePageState extends State<MyHomePage> {
           accuracy: LocationAccuracy.high,
         ),
       );
-      debugPrint("Location: $pos");
       final url = Uri.parse(
         'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.latitude}&longitude=${pos.longitude}&localityLanguage=en',
       );
@@ -210,7 +208,6 @@ class _MyHomePageState extends State<MyHomePage> {
       }
     } catch (e) {
       setErrorType(.weather);
-      debugPrint("Location error: $e");
     } finally {
       setLoading(false);
     }
@@ -374,9 +371,6 @@ class _MyHomePageState extends State<MyHomePage> {
                               ),
                             ),
                             onTap: () {
-                              debugPrint(
-                                "Selected => ${_suggestions[index]['name']}",
-                              );
                               _removeFocus();
                               _fetchCityWeather(_suggestions[index]);
                               setState(() => _suggestions = []);
@@ -410,22 +404,25 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Future<void> _searchCities(String query) async {
-    if (query.trim().length < 2 || query.trim().isEmpty) {
+    final int currentSearchId = ++_searchId;
+    if (query.trim().isEmpty) {
       setState(() {
         _suggestions = [];
         _errType = null;
       });
       return;
     }
+
     final url = Uri.parse(
       'https://geocoding-api.open-meteo.com/v1/search?name=${Uri.encodeComponent(query)}&count=5&language=en&format=json',
     );
 
     try {
       final response = await http.get(url);
+      if (currentSearchId != _searchId) return;
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        log(" data['results'] => ${data['results']}");
 
         setState(() {
           if (data['results'] == null) {
@@ -438,6 +435,7 @@ class _MyHomePageState extends State<MyHomePage> {
         });
       }
     } catch (_) {
+      if (currentSearchId != _searchId) return;
       setErrorType(.weather);
     }
   }
@@ -836,7 +834,6 @@ class _MyHomePageState extends State<MyHomePage> {
     try {
       final response = await http.get(url);
       if (response.statusCode == 200) {
-        debugPrint('Weather data: ${response.body}');
         setState(() {
           _currentWeather = {
             ...jsonDecode(response.body),
@@ -845,7 +842,6 @@ class _MyHomePageState extends State<MyHomePage> {
             'country': city['country'],
           };
           _errType = null;
-          debugPrint('Weather data: $_currentWeather');
         });
       }
     } catch (e) {
