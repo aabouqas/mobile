@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -79,7 +80,7 @@ class _MyHomePageState extends State<MyHomePage> {
   List _suggestions = [];
   Map<String, dynamic> _currentWeather = {};
   ErrorType? _errType;
-
+  int _searchId = 0;
   final TextEditingController _textEditingController = TextEditingController();
 
   @override
@@ -278,19 +279,22 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Future<void> _searchCities(String query) async {
-    if (query.trim().length < 2 || query.trim().isEmpty) {
+    final int currentSearchId = ++_searchId;
+    if (query.trim().isEmpty) {
       setState(() {
         _suggestions = [];
         _errType = null;
       });
       return;
     }
+
     final url = Uri.parse(
       'https://geocoding-api.open-meteo.com/v1/search?name=${Uri.encodeComponent(query)}&count=5&language=en&format=json',
     );
 
     try {
       final response = await http.get(url);
+      if (currentSearchId != _searchId) return;
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         log(" data['results'] => ${data['results']}");
@@ -306,6 +310,7 @@ class _MyHomePageState extends State<MyHomePage> {
         });
       }
     } catch (_) {
+      if (currentSearchId != _searchId) return;
       setErrorType(.weather);
     }
   }
