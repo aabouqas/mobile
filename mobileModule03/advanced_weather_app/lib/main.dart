@@ -279,6 +279,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         ? IconButton(
                             icon: const Icon(Icons.clear),
                             onPressed: () {
+                              _searchId++;
                               _textEditingController.clear();
                               _removeFocus();
                               _fetchCurrentLocation();
@@ -287,7 +288,10 @@ class _MyHomePageState extends State<MyHomePage> {
                           )
                         : null,
                   ),
-                  onChanged: (txt) => _searchCities(txt),
+                  onChanged: (txt) {
+                    setState(() {});
+                    _searchCities(txt);
+                  },
                   onSubmitted: (text) async {
                     if (_suggestions.isNotEmpty) {
                       Map<String, dynamic> toSearch = _suggestions.first;
@@ -303,7 +307,10 @@ class _MyHomePageState extends State<MyHomePage> {
                 IconButton(
                   icon: const Icon(Icons.gps_fixed),
                   onPressed: () {
+                    _searchId++;
                     _textEditingController.clear();
+                    _removeFocus();
+                    setState(() => _suggestions = []);
                     _fetchCurrentLocation();
                   },
                 ),
@@ -347,35 +354,39 @@ class _MyHomePageState extends State<MyHomePage> {
                         borderRadius: BorderRadius.circular(12),
                         child: ListView.builder(
                           shrinkWrap: true,
-                          itemBuilder: (context, index) => ListTile(
-                            leading: const Icon(Icons.location_city),
-                            title: Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '${_suggestions[index]["name"]} ',
-                                    style: const TextStyle(fontWeight: .bold),
-                                  ),
-                                  if (_suggestions[index]["admin1"] != null &&
-                                      _suggestions[index]["admin1"]
-                                          .toString()
-                                          .isNotEmpty)
+                          itemBuilder: (context, index) {
+                            final toSearch = _suggestions[index];
+                            final String name = (toSearch['name'] ?? '')
+                                .toString();
+                            final String country = (toSearch['country'] ?? '')
+                                .toString();
+                            final String region = (toSearch['admin1'] ?? '')
+                                .toString();
+                            final countryAndRegion = [
+                              country,
+                              region,
+                            ].where((value) => value.isNotEmpty).join(', ');
+
+                            return ListTile(
+                              leading: const Icon(Icons.location_city),
+                              title: Text.rich(
+                                TextSpan(
+                                  children: [
                                     TextSpan(
-                                      text:
-                                          "${_suggestions[index]["admin1"]}, ",
+                                      text: '$name ',
+                                      style: const TextStyle(fontWeight: .bold),
                                     ),
-                                  TextSpan(
-                                    text: "${_suggestions[index]["country"]}",
-                                  ),
-                                ],
+                                    TextSpan(text: countryAndRegion),
+                                  ],
+                                ),
                               ),
-                            ),
-                            onTap: () {
-                              _removeFocus();
-                              _fetchCityWeather(_suggestions[index]);
-                              setState(() => _suggestions = []);
-                            },
-                          ),
+                              onTap: () {
+                                _removeFocus();
+                                _fetchCityWeather(_suggestions[index]);
+                                setState(() => _suggestions = []);
+                              },
+                            );
+                          },
                           itemCount: _suggestions.length,
                         ),
                       ),
@@ -771,7 +782,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 height: 150,
                 child: ListView.separated(
                   separatorBuilder: (context, n) => const SizedBox(width: 2),
-                  itemCount: 6,
+                  itemCount: 7,
                   scrollDirection: Axis.horizontal,
                   itemBuilder: (context, n) {
                     return Container(
@@ -852,22 +863,24 @@ class _MyHomePageState extends State<MyHomePage> {
   void _removeFocus() => FocusScope.of(context).unfocus();
 
   Widget _buildHeader() {
+    final String name = (_currentWeather['name'] ?? '').toString();
+    final String country = (_currentWeather['country'] ?? '').toString();
+    final String region = (_currentWeather['admin1'] ?? '').toString();
+    final String countryAndRegion = [
+      region,
+      country,
+    ].where((e) => e.isNotEmpty).join(', ');
     return Column(
       children: [
         Text(
-          _currentWeather['name'],
+          name,
           style: const TextStyle(
             color: Colors.blueAccent,
             fontSize: 32,
             fontWeight: .bold,
           ),
         ),
-        Text.rich(
-          TextSpan(
-            text: '${_currentWeather['admin1']}, ',
-            children: [TextSpan(text: _currentWeather['country'])],
-          ),
-        ),
+        Text(countryAndRegion),
       ],
     );
   }
