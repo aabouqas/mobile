@@ -5,14 +5,6 @@ import 'package:diary_app/shared.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:diary_app/diary.dart';
 
-const Map<String, IconData> feelingIcons = {
-  'very_satisfied': Icons.sentiment_very_satisfied,
-  'satisfied': Icons.sentiment_satisfied,
-  'neutral': Icons.sentiment_neutral,
-  'dissatisfied': Icons.sentiment_dissatisfied,
-  'very_dissatisfied': Icons.sentiment_very_dissatisfied,
-};
-
 class DiaryDetailsPage extends StatefulWidget {
   final Diary? diary;
 

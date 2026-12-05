@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'dart:ui';
 
 import 'package:advanced_diary_app/supabase_service.dart';
 import 'package:advanced_diary_app/shared.dart';
