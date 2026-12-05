@@ -134,11 +134,15 @@ class _DiaryDetailsPageState extends State<DiaryDetailsPage> {
                 border: _isEditMode ? null : .none,
                 hintText: 'Title',
                 counterText: "",
+                errorBorder: .none,
+                enabledBorder: .none,
+                focusedErrorBorder: InputBorder.none,
+                focusColor: Colors.transparent,
                 focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Colors.blue.withValues(alpha: 0.4),
-                    width: 1.5,
-                  ),
+                  borderSide: BorderSide(color: Colors.transparent),
+                ),
+                disabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.transparent),
                 ),
                 hintStyle: TextStyle(color: Colors.blue, fontSize: 32),
               ),

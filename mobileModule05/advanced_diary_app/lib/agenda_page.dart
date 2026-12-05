@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:advanced_diary_app/diary.dart';
 import 'package:advanced_diary_app/shared.dart';
 import 'package:advanced_diary_app/supabase_service.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class AgendaPage extends StatefulWidget {
@@ -42,6 +42,7 @@ class _AgendaPageState extends State<AgendaPage> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
+        backgroundColor: Colors.transparent,
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -49,14 +50,6 @@ class _AgendaPageState extends State<AgendaPage> {
             children: [
               TableCalendar(
                 availableGestures: AvailableGestures.horizontalSwipe,
-                eventLoader: (day) {
-                  // final normalizedDay = DateTime.utc(
-                  //   day.year,
-                  //   day.month,
-                  //   day.day,
-                  // );
-                  return [];
-                },
                 calendarStyle: CalendarStyle(
                   selectedDecoration: BoxDecoration(
                     color: Colors.blue,
