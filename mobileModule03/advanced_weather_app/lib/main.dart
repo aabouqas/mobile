@@ -867,8 +867,8 @@ class _MyHomePageState extends State<MyHomePage> {
     final String country = (_currentWeather['country'] ?? '').toString();
     final String region = (_currentWeather['admin1'] ?? '').toString();
     final String countryAndRegion = [
-      region,
       country,
+      region,
     ].where((e) => e.isNotEmpty).join(', ');
     return Column(
       children: [
