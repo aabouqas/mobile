@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:advanced_diary_app/diary.dart';
 import 'package:advanced_diary_app/shared.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseService {

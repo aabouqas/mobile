@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import 'package:advanced_diary_app/supabase_service.dart';
 import 'package:advanced_diary_app/shared.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:advanced_diary_app/diary.dart';
 
 class DiaryDetailsPage extends StatefulWidget {
@@ -30,7 +30,7 @@ class _DiaryDetailsPageState extends State<DiaryDetailsPage> {
     super.initState();
     _titleController.text = diary?.title ?? '';
     _textController.text = diary?.text ?? '';
-    feeling = FeelingType.fromIndex(diary?.feeling ?? 0);
+    feeling = FeelingType.fromIndex(diary?.feeling);
     _isEditMode = diary == null;
   }
 

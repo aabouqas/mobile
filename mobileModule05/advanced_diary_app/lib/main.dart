@@ -1,8 +1,7 @@
-import 'package:advanced_diary_app/diary_page.dart';
 import 'package:advanced_diary_app/home_page.dart';
 import 'package:advanced_diary_app/supabase_service.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

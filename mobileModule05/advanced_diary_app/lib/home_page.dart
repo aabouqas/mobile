@@ -1,8 +1,6 @@
-import 'dart:ui';
-
 import 'package:advanced_diary_app/agenda_page.dart';
 import 'package:advanced_diary_app/diary_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});

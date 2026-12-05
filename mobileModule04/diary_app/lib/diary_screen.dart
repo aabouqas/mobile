@@ -1,8 +1,7 @@
 import 'package:diary_app/diary.dart';
 import 'package:diary_app/diary_details_page.dart';
 import 'package:diary_app/supabase_service.dart';
-import 'package:diary_app/utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DiaryScreen extends StatefulWidget {
@@ -129,17 +128,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   leading: Container(
                     padding: .all(4),
                     decoration: BoxDecoration(
-                      color: getIconColor(diary.icon).withValues(alpha: .2),
+                      color: diary.getIconColor().withValues(alpha: .2),
                       shape: .circle,
                     ),
-                    child: Icon(
-                      diary.getIcon(),
-                      color: getIconColor(diary.icon),
-                    ),
+                    child: Icon(diary.getIcon(), color: diary.getIconColor()),
                   ),
                   trailing: Text(diary.getFormattedDate()),
                   title: Text(
                     diary.title ?? 'No Title',
+                    maxLines: 1,
+                    overflow: .ellipsis,
                     style: TextStyle(fontWeight: .bold),
                   ),
                   subtitle: Text(

@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:advanced_diary_app/diary.dart';
 import 'package:advanced_diary_app/shared.dart';
 import 'package:advanced_diary_app/supabase_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class AgendaPage extends StatefulWidget {
@@ -15,7 +15,7 @@ class AgendaPage extends StatefulWidget {
 class _AgendaPageState extends State<AgendaPage> {
   DateTime _focusedDay = DateTime.now();
   DateTime _selectedDay = DateUtils.dateOnly(DateTime.now());
-  
+
   late Future<List<Diary>> _futureDiaries;
 
   @override

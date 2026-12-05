@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:diary_app/shared.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
 
 class Diary {
   final int? id;
   final String? title;
   final String? text;
-  final String? icon;
+  final int? feeling;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -12,7 +14,7 @@ class Diary {
     this.id,
     required this.title,
     required this.text,
-    required this.icon,
+    required this.feeling,
     this.createdAt,
     this.updatedAt,
   });
@@ -22,7 +24,7 @@ class Diary {
       id: map['id'],
       title: map['title'],
       text: map['text'],
-      icon: map['icon'],
+      feeling: map['feeling'],
       createdAt: DateTime.parse(map['created_at']),
       updatedAt: map['updated_at'] != null
           ? DateTime.parse(map['updated_at'])
@@ -31,51 +33,19 @@ class Diary {
   }
 
   Map<String, dynamic> toMap() {
-    return {'title': title, 'text': text, 'icon': icon};
+    return {'title': title, 'text': text, 'feeling': feeling};
   }
 
-  IconData getIcon() {
-    switch (icon) {
-      case 'very_satisfied':
-        return Icons.sentiment_very_satisfied;
-      case 'satisfied':
-        return Icons.sentiment_satisfied;
-      case 'neutral':
-        return Icons.sentiment_neutral;
-      case 'dissatisfied':
-        return Icons.sentiment_dissatisfied;
-      case 'very_dissatisfied':
-        return Icons.sentiment_very_dissatisfied;
-      default:
-        return Icons.sentiment_neutral;
-    }
-  }
+    IconData getIcon() => FeelingType.fromIndex(feeling).icon;
 
-  String getFormattedDate() {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    var date = updatedAt ?? createdAt;
-    if (date == null) return '';
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
-  }
+
+  String getFormattedDate() => DateFormat.yMMMd().format(createdAt!);
 
   Diary copyWith({
     int? id,
     String? title,
     String? text,
-    String? icon,
+    int? feeling,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -83,9 +53,14 @@ class Diary {
       id: id ?? this.id,
       title: title ?? this.title,
       text: text ?? this.text,
-      icon: icon ?? this.icon,
+      feeling: feeling ?? this.feeling,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
+  }
+
+   Color getIconColor() {
+    final feelingType = FeelingType.fromIndex(feeling);
+    return feelingType.color;
   }
 }
